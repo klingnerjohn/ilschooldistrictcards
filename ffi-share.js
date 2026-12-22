@@ -792,7 +792,8 @@
     for (i = 0; i < n; i++) {
       var cx = left + i * (bw + gap) + bw / 2;
       var h = Math.max(14, max_h * num(B[i][1]) / peak);
-      x.fillStyle = i === n - 1 ? '#fe5f05' : '#13294b';
+      var hiBar = o.hi ? String(B[i][0]) === String(o.hi) : i === n - 1;
+      x.fillStyle = hiBar ? '#fe5f05' : '#13294b';
       x.fillRect(cx - bw / 2, base - h, bw, h);
       x.font = '900 ' + vfs + 'px Montserrat, sans-serif';
       x.fillText(String(B[i][1]), cx, base - h - 22);
