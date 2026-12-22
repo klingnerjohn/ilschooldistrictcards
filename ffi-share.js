@@ -486,10 +486,10 @@
     var T = o.tbl, n = T.length, i;
     var has_sub = false;
     for (i = 0; i < n; i++) if (T[i][4]) has_sub = true;
-    var row_h = Math.min(has_sub ? 112 : 88, (H - 150 - top) / n);
+    var row_h = Math.min(n <= 6 ? 140 : (has_sub ? 112 : 88), (H - 150 - top) / n);
     /* center short tables */
     top += Math.max(0, ((H - 150 - top) - n * row_h) / 2);
-    var fs = Math.min(42, Math.round(row_h * (has_sub ? 0.34 : 0.46)));
+    var fs = Math.min(n <= 6 ? 48 : 42, Math.round(row_h * (has_sub ? 0.34 : 0.46)));
     var has_rank = false;
     for (i = 0; i < n; i++) if (String(T[i][0] || '') !== '') has_rank = true;
     var has_ext = false;
@@ -1196,12 +1196,30 @@
     var body = head_row ? R.slice(1) : R, bn = body.length;
     top += 22;
     var space = src_top - 58 - top;
-    var row_h = Math.min(104, space / Math.max(bn, 1));
+    var row_h = Math.min(bn <= 6 ? 220 : 104, space / Math.max(bn, 1));
     top += Math.max(0, (space - bn * row_h) / 2);
     var wide = body.length && body[0].length > 2;
-    var L = 80, RT = W - 80, MID = W - 300;
+    var L = 80, RT = W - 80;
+    var lfs = Math.max(20, Math.min(58, Math.round(row_h * 0.38)));
+    var vfs = Math.max(22, Math.min(110, Math.round(row_h * 0.46)));
+    /* Shrink the value type until the widest value leaves room for the labels. */
+    (function(){
+      var cap = wide ? 0.27 : 0.5, j, k, mw;
+      for (;;) {
+        x.font = '900 ' + vfs + 'px Montserrat, sans-serif'; mw = 0;
+        for (j = 0; j < bn; j++) for (k = 1; k < body[j].length; k++) mw = Math.max(mw, x.measureText(String(body[j][k])).width);
+        if (mw <= (RT - L) * cap || vfs <= 22) break;
+        vfs -= 2;
+      }
+      lfs = Math.min(lfs, Math.max(20, Math.round(vfs * 0.9)));
+    })();
+    var MID = RT - Math.max(220, Math.round(vfs * 2.7));
+    x.font = '900 ' + vfs + 'px Montserrat, sans-serif';
+    var vwMax = 0;
+    for (i = 0; i < bn; i++) vwMax = Math.max(vwMax, x.measureText(String(body[i][1])).width);
+    var hfz = Math.max(24, Math.min(40, Math.round(row_h * 0.18)));
     if (head_row) {
-      x.font = '800 24px Montserrat, sans-serif';
+      x.font = '800 ' + hfz + 'px Montserrat, sans-serif';
       x.fillStyle = 'rgba(19,41,75,0.6)';
       x.textAlign = 'right';
       if (wide) { x.fillText(String(head_row[1] || '').toUpperCase(), MID, top - 18); x.fillText(String(head_row[2] || '').toUpperCase(), RT, top - 18); }
@@ -1209,12 +1227,10 @@
     }
     x.fillStyle = '#13294b';
     x.fillRect(L, top - 8, W - 160, 3);
-    var lfs = Math.max(20, Math.min(36, Math.round(row_h * 0.38)));
-    var vfs = Math.max(22, Math.min(44, Math.round(row_h * 0.46)));
     var hmax = 0;
     if (o.hbars) { for (i = 0; i < bn; i++) { hmax = Math.max(hmax, numOf(body[i][1])); } }
     for (i = 0; i < bn; i++) {
-      var ry = top + i * row_h, mid = ry + row_h * 0.64;
+      var ry = top + i * row_h, mid = ry + row_h / 2 + Math.max(lfs, vfs) * 0.36;
       if (i) { x.fillStyle = '#e6eaf1'; x.fillRect(L, ry, W - 160, 1); }
       var hiRow = !!(o.hi && String(body[i][0]) === String(o.hi));
       if (o.hbars && !wide) { hbarRow(x, body[i], hiRow, ry, row_h, L, RT, hmax, lfs, vfs); continue; }
@@ -1223,7 +1239,7 @@
       x.fillStyle = hiRow ? '#fe5f05' : '#13294b';
       var lb = String(body[i][0]), lf = lfs;
       x.font = (hiRow ? '900 ' : '700 ') + lf + 'px Montserrat, sans-serif';
-      while (lf > 20 && x.measureText(lb).width > (wide ? MID - L - 60 : RT - L - 240)) {
+      while (lf > 18 && x.measureText(lb).width > (wide ? MID - vwMax - L - 40 : RT - L - vwMax - 40)) {
         lf -= 2; x.font = '700 ' + lf + 'px Montserrat, sans-serif';
       }
       x.fillText(lb, L, mid);
