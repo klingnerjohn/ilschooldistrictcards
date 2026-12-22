@@ -1242,6 +1242,7 @@
     var L = 80, RT = W - 80;
     var lfs = Math.max(20, Math.min(58, Math.round(row_h * 0.38)));
     var vfs = Math.max(22, Math.min(110, Math.round(row_h * 0.46)));
+    if (body.length && body[0].length > 2) vfs = Math.min(vfs, 84);
     /* Shrink the value type until the widest value leaves room for the labels. */
     (function(){
       var cap = wide ? 0.27 : 0.5, j, k, mw;
