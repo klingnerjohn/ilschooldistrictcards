@@ -740,6 +740,12 @@
       var rpos = 0;
       for (i = 0; i < hl.length; i++) { y += hfs * 0.92; rpos = richLine(x, hl[i], hdr, rpos, W / 2, y, '#13294b'); y += hfs * 0.18; }
     }
+    if (o.sub) {
+      x.font = '800 30px Montserrat, sans-serif'; x.fillStyle = '#fe5f05'; x.textAlign = 'center';
+      var bsl = wrap(x, String(o.sub).toUpperCase(), 880);
+      for (i = 0; i < bsl.length; i++) { y += 30 * 1.12; x.fillText(bsl[i], W / 2, y); }
+      y += 8;
+    }
     y += urlLine(x, y);
     var sfs = 28, sl = [];
     x.font = '600 ' + sfs + 'px Montserrat, sans-serif';
