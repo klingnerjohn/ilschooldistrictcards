@@ -1259,11 +1259,28 @@
     for (i = 0; i < bn; i++) vwMax = Math.max(vwMax, x.measureText(String(body[i][1])).width);
     /* Column headers: navy, as big as the room above the first row allows. */
     var hfz = Math.max(26, Math.min(56, Math.round(row_h * 0.26), Math.round(top - top0 - 14)));
+    var CC = [MID, RT], colLeft = MID - vwMax;
+    if (wide) {
+      var cw = [0, 0], q, k2;
+      x.font = '900 ' + vfs + 'px Montserrat, sans-serif';
+      for (q = 0; q < bn; q++) for (k2 = 0; k2 < 2; k2++) cw[k2] = Math.max(cw[k2], x.measureText(String(body[q][k2 + 1])).width);
+      if (head_row) { x.font = '900 ' + hfz + 'px Montserrat, sans-serif'; for (k2 = 0; k2 < 2; k2++) cw[k2] = Math.max(cw[k2], x.measureText(String(head_row[k2 + 1] || '').toUpperCase()).width); }
+      var colsAt = function(){
+        x.font = '900 ' + vfs + 'px Montserrat, sans-serif'; cw = [0, 0];
+        for (q = 0; q < bn; q++) for (k2 = 0; k2 < 2; k2++) cw[k2] = Math.max(cw[k2], x.measureText(String(body[q][k2 + 1])).width);
+        if (head_row) { x.font = '900 ' + hfz + 'px Montserrat, sans-serif'; for (k2 = 0; k2 < 2; k2++) cw[k2] = Math.max(cw[k2], x.measureText(String(head_row[k2 + 1] || '').toUpperCase()).width); }
+        CC[1] = RT - cw[1] / 2; CC[0] = CC[1] - cw[1] / 2 - 48 - cw[0] / 2;
+        return CC[0] - cw[0] / 2;
+      };
+      CC = [0, 0];
+      while (colsAt() < L + 220 && (hfz > 20 || vfs > 22)) { if (hfz > 20) hfz -= 2; else vfs -= 2; }
+      colLeft = CC[0] - cw[0] / 2;
+    }
     if (head_row) {
       x.font = '900 ' + hfz + 'px Montserrat, sans-serif';
       x.fillStyle = '#13294b';
       x.textAlign = 'right';
-      if (wide) { x.fillText(String(head_row[1] || '').toUpperCase(), MID, top - 18); x.fillText(String(head_row[2] || '').toUpperCase(), RT, top - 18); }
+      if (wide) { x.textAlign = 'center'; x.fillText(String(head_row[1] || '').toUpperCase(), CC[0], top - 18); x.fillText(String(head_row[2] || '').toUpperCase(), CC[1], top - 18); }
       else { x.fillText(String(head_row[1] || '').toUpperCase(), RT, top - 18); }
     }
     x.fillStyle = '#13294b';
@@ -1280,7 +1297,7 @@
       x.fillStyle = hiRow ? '#fe5f05' : '#13294b';
       var lb = String(body[i][0]), lf = lfs;
       x.font = (hiRow ? '900 ' : '700 ') + lf + 'px Montserrat, sans-serif';
-      while (lf > 18 && x.measureText(lb).width > (wide ? MID - vwMax - L - 40 : RT - L - vwMax - 40)) {
+      while (lf > 18 && x.measureText(lb).width > (wide ? colLeft - L - 36 : RT - L - vwMax - 40)) {
         lf -= 2; x.font = '700 ' + lf + 'px Montserrat, sans-serif';
       }
       x.fillText(lb, L, mid);
@@ -1288,8 +1305,9 @@
       x.fillStyle = '#fe5f05';
       x.font = '900 ' + vfs + 'px Montserrat, sans-serif';
       if (wide) {
-        x.fillText(String(body[i][1]), MID, mid);
-        x.fillText(String(body[i][2]), RT, mid);
+        x.textAlign = 'center';
+        x.fillText(String(body[i][1]), CC[0], mid);
+        x.fillText(String(body[i][2]), CC[1], mid);
       } else {
         x.fillText(String(body[i][1]), RT, mid);
       }
