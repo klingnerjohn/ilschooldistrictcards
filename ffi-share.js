@@ -377,7 +377,38 @@
     }
     if (cur) lines.push(cur);
     return lines;
+  }  /* Subtitles wrap between comma-separated phrases, so a phrase such as
+     "15 biggest U.S. cities" stays on one line. A phrase too long for a line
+     on its own falls back to word wrapping. */
+  function subWrap(x, text, max){
+    var parts = String(text).split(', '), lines = [], cur = '', i, j, seg, ww;
+    for (i = 0; i < parts.length; i++) {
+      seg = parts[i] + (i < parts.length - 1 ? ',' : '');
+      var trial = cur ? cur + ' ' + seg : seg;
+      if (x.measureText(trial).width <= max) { cur = trial; continue; }
+      if (cur) { lines.push(cur); cur = ''; }
+      if (x.measureText(seg).width <= max) { cur = seg; continue; }
+      ww = wrap(x, seg, max);
+      for (j = 0; j < ww.length - 1; j++) lines.push(ww[j]);
+      cur = ww[ww.length - 1];
+    }
+    if (cur) lines.push(cur);
+    /* Comma breaks must not add a line: if plain wrapping needs fewer lines, use it. */
+    var plain = wrap(x, String(text), max);
+    if (lines.length > plain.length) return plain;
+    /* Two lines: use the comma break that makes them most even, so no phrase is left alone. */
+    if (lines.length === 2 && parts.length > 1) {
+      var best = null, bw = 1e9, k, l1, l2, w1, w2;
+      for (k = 1; k < parts.length; k++) {
+        l1 = parts.slice(0, k).join(', ') + ','; l2 = parts.slice(k).join(', ');
+        w1 = x.measureText(l1).width; w2 = x.measureText(l2).width;
+        if (w1 <= max && w2 <= max && Math.max(w1, w2) < bw) { bw = Math.max(w1, w2); best = [l1, l2]; }
+      }
+      if (best) lines = best;
+    }
+    return lines;
   }
+
   function round(x, rx, ry, rw, rh, r){
     x.beginPath();
     x.moveTo(rx + r, ry);
@@ -474,10 +505,10 @@
         var sb_fs = o.sub_big ? 56 : 30;
         x.fillStyle = o.sub_big ? '#fe5f05' : 'rgba(19,41,75,0.62)';
         x.font = (o.sub_big ? '900 ' : '700 ') + sb_fs + 'px Montserrat, sans-serif';
-        var sbl = wrap(x, String(o.sub), 900);
+        var sbl = subWrap(x, String(o.sub), 900);
         while (o.sub_big && sbl.length > 2 && sb_fs > 34) {
           sb_fs -= 4; x.font = '900 ' + sb_fs + 'px Montserrat, sans-serif';
-          sbl = wrap(x, String(o.sub), 900);
+          sbl = subWrap(x, String(o.sub), 900);
         }
         for (var sbi = 0; sbi < sbl.length; sbi++) { x.fillText(sbl[sbi], W / 2, top + sb_fs * 0.82); top += sb_fs * 1.12; }
       }
@@ -742,7 +773,7 @@
     }
     if (o.sub) {
       x.font = '800 30px Montserrat, sans-serif'; x.fillStyle = '#fe5f05'; x.textAlign = 'center';
-      var bsl = wrap(x, String(o.sub).toUpperCase(), 880);
+      var bsl = subWrap(x, String(o.sub).toUpperCase(), 880);
       for (i = 0; i < bsl.length; i++) { y += 30 * 1.12; x.fillText(bsl[i], W / 2, y); }
       y += 8;
     }
@@ -856,7 +887,7 @@
     if (o.sub) {
       x.fillStyle = 'rgba(19,41,75,0.72)';
       x.font = '800 40px Montserrat, sans-serif';
-      var sbl = wrap(x, String(o.sub), 900);
+      var sbl = subWrap(x, String(o.sub), 900);
       for (i = 0; i < sbl.length; i++) { x.fillText(sbl[i], W / 2, top + 34); top += 48; }
     }
     /* source first, so the rows can claim every pixel that is left */
@@ -951,10 +982,10 @@
       x.fillStyle = '#fe5f05';
       var cfs = 34, cl;
       x.font = '800 ' + cfs + 'px Montserrat, sans-serif';
-      cl = wrap(x, String(o.sub).toUpperCase(), 900);
+      cl = subWrap(x, String(o.sub).toUpperCase(), 900);
       while (cl.length > 1 && cfs > 26) {
         cfs -= 2; x.font = '800 ' + cfs + 'px Montserrat, sans-serif';
-        cl = wrap(x, String(o.sub).toUpperCase(), 940);
+        cl = subWrap(x, String(o.sub).toUpperCase(), 940);
       }
       for (i = 0; i < cl.length; i++) { x.fillText(cl[i], W / 2, top + cfs * 0.9); top += cfs * 1.2; }
     }
@@ -1187,7 +1218,7 @@
       var sfs2 = o.sub_big ? 40 : 30;
       x.font = '800 ' + sfs2 + 'px Montserrat, sans-serif';
       x.fillStyle = '#fe5f05';
-      var sbl = wrap(x, String(o.sub).toUpperCase(), 880);
+      var sbl = subWrap(x, String(o.sub).toUpperCase(), 880);
       for (i = 0; i < sbl.length; i++) { x.fillText(sbl[i], W / 2, top + sfs2 * 0.9); top += sfs2 * 1.2; }
       top += 10;
     }
@@ -1299,7 +1330,7 @@
       var cfs = 34;
       x.font = '800 ' + cfs + 'px Montserrat, sans-serif';
       x.fillStyle = '#fe5f05';
-      var cl = wrap(x, String(o.sub).toUpperCase(), 900);
+      var cl = subWrap(x, String(o.sub).toUpperCase(), 900);
       top += 10;
       for (i = 0; i < cl.length; i++) { x.fillText(cl[i], W / 2, top + cfs * 0.9); top += cfs * 1.2; }
     }
