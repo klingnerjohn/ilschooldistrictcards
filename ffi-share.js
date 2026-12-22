@@ -1233,6 +1233,8 @@
     var head_row = (n > 1 && String(R[0][0] || '') === '') ? R[0] : null;
     var body = head_row ? R.slice(1) : R, bn = body.length;
     top += 22;
+    var top0 = top;
+    if (head_row) top += 34;
     var space = src_top - 58 - top;
     var row_h = Math.min(bn <= 6 ? 220 : 104, space / Math.max(bn, 1));
     top += Math.max(0, (space - bn * row_h) / 2);
@@ -1255,10 +1257,11 @@
     x.font = '900 ' + vfs + 'px Montserrat, sans-serif';
     var vwMax = 0;
     for (i = 0; i < bn; i++) vwMax = Math.max(vwMax, x.measureText(String(body[i][1])).width);
-    var hfz = Math.max(24, Math.min(40, Math.round(row_h * 0.18)));
+    /* Column headers: navy, as big as the room above the first row allows. */
+    var hfz = Math.max(26, Math.min(56, Math.round(row_h * 0.26), Math.round(top - top0 - 14)));
     if (head_row) {
-      x.font = '800 ' + hfz + 'px Montserrat, sans-serif';
-      x.fillStyle = 'rgba(19,41,75,0.6)';
+      x.font = '900 ' + hfz + 'px Montserrat, sans-serif';
+      x.fillStyle = '#13294b';
       x.textAlign = 'right';
       if (wide) { x.fillText(String(head_row[1] || '').toUpperCase(), MID, top - 18); x.fillText(String(head_row[2] || '').toUpperCase(), RT, top - 18); }
       else { x.fillText(String(head_row[1] || '').toUpperCase(), RT, top - 18); }
